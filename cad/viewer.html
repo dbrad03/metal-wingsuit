@@ -1,0 +1,59 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><title>Wingsuit CAD model</title>
+<meta name="description" content="Interactive 3D view of the CAD model of a small metal wingsuit with five fanned blades and nine fans per wing, plus two swivelling nozzles at the feet, batteries inside the chest, a parachute and folding landing legs. Switch between level flight and climb, open the blades, hide the blades or body to see inside, and read the weight and balance. Engineering model viewer.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;700;800&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#141313);--ink:light-dark(#171514,#f3efec);--mut:light-dark(#5d5856,#b3aca8);--band:light-dark(#e9e4e0,#211f1e);--red:light-dark(#c8102e,#ff4b5c);--line:light-dark(#b9b2ad,#4a4543)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Archivo,Arial,sans-serif;overflow-x:clip}
+header,section{padding:24px max(16px,calc((100vw - 1200px)/2))}h1{font-size:clamp(30px,4.5vw,44px);line-height:1.05;margin:0 0 6px;font-weight:800}h2{font-size:26px;line-height:1.15;margin:0 0 10px}p{margin:0 0 12px;max-width:68ch}header p{margin:0}
+#stage{position:relative;height:min(64vh,660px);background:var(--band)}canvas{display:block;width:100%;height:100%;touch-action:none;cursor:grab}#msg{position:absolute;inset:0;display:grid;place-items:center;padding:20px;text-align:center}
+#ctl{display:flex;flex-wrap:wrap;gap:12px 24px;align-items:center;background:var(--band);border-top:1px solid var(--line);padding-block:14px}
+label{display:flex;gap:10px;align-items:center;min-height:44px}input{accent-color:var(--red)}input[type=range]{width:150px}input[type=checkbox]{width:20px;height:20px}
+button{font:700 16px Archivo,Arial,sans-serif;min-height:44px;padding:0 16px;border:1.5px solid var(--ink);background:none;color:var(--ink);border-radius:4px;cursor:pointer}button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+:focus-visible{outline:3px solid var(--red);outline-offset:2px}output{min-width:2.4em;font-weight:700}
+.row{display:grid;grid-template-columns:150px 1fr 64px;gap:12px;align-items:center;margin:7px 0}.bar{height:20px;background:var(--red)}.row b{text-align:right}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,400px),1fr));gap:36px}li{margin-bottom:8px}ul{padding-left:20px;margin:0}.note{color:var(--mut);font-size:14.5px}
+</style></head><body>
+<header><h1>Wingsuit CAD model</h1><p>Drag to turn it, scroll or pinch to zoom.</p></header>
+<div id="stage"><canvas id="c" aria-label="3D model of the wingsuit"></canvas><div id="msg">Loading the model…</div></div>
+<section id="ctl"><button id="level" aria-pressed="true">Level flight</button><button id="climb" aria-pressed="false">Hover</button>
+<label>Open blades <input id="ang" type="range" min="0" max="30" step="1" value="0"><output id="angO"></output></label>
+<label><input id="skin" type="checkbox" checked>Blades</label><label><input id="fig" type="checkbox" checked>Body</label><label><input id="jets" type="checkbox" checked>Jets</label><button id="eFans" aria-pressed="true">50 mm fans</button><button id="eSlots" aria-pressed="false">Slot jets (imagined)</button></section>
+<section><div class="two"><div><h2>Where the weight goes</h2><div id="bars"></div><p class="note">Blades, ribs, spars, back plate, pack shell and hinges are weighed from the CAD. The rest are allowances.</p></div>
+<div><h2>What changed in this version</h2><ul>
+<li><b>Batteries moved inside.</b> Four small packs sit in a broader, hollow chest instead of on the front. Turn off “Body” to see them. They are drawn at the size and weight of real 1800 mAh packs.</li>
+<li><b>Losing a battery no longer brings it down.</b> Each pack feeds its own five fans, spread over both wings and the feet, through its own speed controller board.</li>
+<li><b>One servo and one closing spring for each blade,</b> and a separate servo for each foot nozzle. If a servo goes wrong it is switched off and the spring closes the blade.</li>
+<li><b>Two flight computers.</b> The second takes over if the first stops.</li>
+<li><b>A parachute</b> in the red pod across the shoulders, with its own battery.</li>
+<li><b>Landing legs</b> that fold up along the thighs in flight. Press Hover to open them.</li>
+<li><b>Wings sit lower on the back and 14 mm further out,</b> which keeps it balanced with the batteries inside.</li>
+<li><b>Now /*KG*/ kg,</b> up from 5.9. Full thrust is /*TW*/ times the weight.</li>
+<li><b>An imagined engine to compare:</b> press “Slot jets” to swap the fans for a thin flat slot under each blade, just ahead of the next blade's nose, split into cells. The blades still close flat, and the wing is 9 mm deep under the blades instead of 56. The hot gas would come from a fuel-burning generator in the back pack through each blade's hollow nose. No such engine exists at this size: it is drawn to see the shape, and the weight bars are for the fans.</li>
+<li><b>Nothing collides</b> with the blades open 0°, 10°, 20° or 30°.</li></ul></div></div></section>
+<script src="studio.js"></script>
+<script>{
+const $=i=>document.getElementById(i),RAD=Math.PI/180,W=[/*W*/],wm=Math.max(...W.map(w=>w[1]));
+$('bars').innerHTML=W.map(([n,g])=>`<div class="row"><span>${n}</span><div class="bar" style="width:${g/wm*100}%"></div><b>${g} g</b></div>`).join('');
+const still=matchMedia('(prefers-reduced-motion:reduce)').matches;
+let st={ang:0,climb:false,az:-.6,el:.6,d:1750,engine:'fans'};
+function start(d){if(d&&d.ang!=null)Object.assign(st,d);$('ang').value=st.ang;go()}
+async function go(){
+ const cv=$('c');let D;try{D=await fetch('mesh.json').then(r=>{if(!r.ok)throw 0;return r.json()})}catch(e){$('msg').textContent='The model file did not load. Reload the page to try again.';return}
+ let V;try{V=WSStudio.create(cv,D,{small:innerWidth<700})}catch(e){console.error(e);$('msg').textContent='This browser could not start 3D graphics.';return}
+ $('msg').remove();const cur={ang:st.ang,tilt:st.climb?1:0};let raf=0;
+ const dark=()=>{const t=document.documentElement.dataset.theme;return t?t==='dark':matchMedia('(prefers-color-scheme:dark)').matches};
+ function draw(){raf=0;let more=false;const tg={ang:st.ang,tilt:st.climb?1:0};
+  for(const k in tg){const d=tg[k]-cur[k];if(Math.abs(d)<.004||still)cur[k]=tg[k];else{cur[k]+=d*.14;more=true}}
+  V.draw({...st,...cur,skin:$('skin').checked,fig:$('fig').checked,jets:$('jets').checked});
+  $('angO').textContent=st.ang+'°';$('level').setAttribute('aria-pressed',!st.climb);$('eFans').setAttribute('aria-pressed',st.engine!=='slots');$('eSlots').setAttribute('aria-pressed',st.engine==='slots');$('climb').setAttribute('aria-pressed',st.climb);if(more)ask()}
+ const ask=()=>{if(!raf)raf=requestAnimationFrame(draw)},paint=()=>{V.setTheme(dark());ask()};matchMedia('(prefers-color-scheme:dark)').addEventListener('change',paint);new MutationObserver(paint).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});paint();window.__shot=()=>{V.setTheme(dark());cur.ang=st.ang;cur.tilt=st.climb?1:0;draw()};window.__st=st;
+ $('ang').oninput=e=>{st.ang=+e.target.value;ask()};for(const i of['skin','fig','jets'])$(i).onchange=ask;$('eFans').onclick=()=>{st.engine='fans';ask()};$('eSlots').onclick=()=>{st.engine='slots';ask()};
+ const pose=(c,a,az,el)=>()=>{Object.assign(st,{climb:c,ang:a,az,el});$('ang').value=a;ask()};$('level').onclick=pose(false,0,-.6,.6);$('climb').onclick=pose(true,15,Math.PI-.5,.1);
+ const P=new Map();let gap=0;cv.onpointerdown=e=>{cv.setPointerCapture(e.pointerId);P.set(e.pointerId,[e.clientX,e.clientY]);gap=0};cv.onpointerup=cv.onpointercancel=e=>{P.delete(e.pointerId);gap=0};
+ cv.onpointermove=e=>{const o=P.get(e.pointerId);if(!o)return;P.set(e.pointerId,[e.clientX,e.clientY]);if(P.size===1){st.az-=(e.clientX-o[0])*.008;st.el=Math.max(-1.5,Math.min(1.5,st.el+(e.clientY-o[1])*.008))}else{const[a,b]=[...P.values()],g=Math.hypot(a[0]-b[0],a[1]-b[1]);if(gap)st.d=Math.max(300,Math.min(4000,st.d*gap/g));gap=g}ask()};
+ cv.addEventListener('wheel',e=>{e.preventDefault();st.d=Math.max(300,Math.min(4000,st.d*Math.exp(e.deltaY*.001)));ask()},{passive:false});
+ new ResizeObserver(ask).observe(cv);}
+start({});
+}</script></body></html>

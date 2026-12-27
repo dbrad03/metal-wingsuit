@@ -1,0 +1,17 @@
+.venv/
+__pycache__/
+cad/out/
+stand/out/
+pcb/teststand/out/
+pcb/teststand/*-backups/
+pcb/teststand/*.kicad_prl
+pcb/teststand/fp-info-cache
+*.lck
+fem/out/
+viewer/node_modules/
+viewer/dist/
+farline/out/*
+!farline/out/*.glb
+
+*.md
+!README.md

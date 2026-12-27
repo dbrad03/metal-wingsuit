@@ -1,0 +1,14 @@
+{
+ "name": "wingsuit-viewer",
+ "private": true,
+ "type": "module",
+ "scripts": {
+  "build": "esbuild src/scene.js --bundle --minify --format=iife --global-name=WSScene --outfile=dist/scene.js && esbuild src/studio.js --bundle --minify --format=iife --global-name=WSStudio --outfile=dist/studio.js"
+ },
+ "dependencies": {
+  "three": "0.188.0"
+ },
+ "devDependencies": {
+  "esbuild": "0.28.2"
+ }
+}

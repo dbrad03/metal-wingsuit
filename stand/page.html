@@ -1,0 +1,59 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><title>Fan test stand</title>
+<meta name="description" content="Interactive 3D view of a bench stand that measures the thrust, current, voltage, speed and temperature of one 50 mm electric ducted fan, with its circuit board, parts list, test plan and the checks to do before the first run.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;700;800&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#141313);--ink:light-dark(#171514,#f3efec);--mut:light-dark(#5d5856,#b3aca8);--band:light-dark(#e9e4e0,#211f1e);--red:light-dark(#c8102e,#ff4b5c);--line:light-dark(#b9b2ad,#4a4543)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Archivo,Arial,sans-serif;overflow-x:clip}
+header,section{padding:24px max(16px,calc((100vw - 1200px)/2))}h1{font-size:clamp(30px,4.5vw,44px);line-height:1.05;margin:0 0 6px;font-weight:800}h2{font-size:26px;line-height:1.15;margin:0 0 10px}p{margin:0 0 12px;max-width:68ch}header p{margin:0}
+#stage{position:relative;height:min(64vh,640px);background:var(--band)}canvas{display:block;width:100%;height:100%;touch-action:none;cursor:grab}#msg{position:absolute;inset:0;display:grid;place-items:center;padding:20px;text-align:center}
+#ctl{display:flex;flex-wrap:wrap;gap:4px 24px;align-items:center;background:var(--band);border-top:1px solid var(--line);padding-block:10px}
+label{display:flex;gap:10px;align-items:center;min-height:44px}input{accent-color:var(--red);width:20px;height:20px}i.k{width:14px;height:14px;border-radius:3px;display:inline-block;margin-right:8px;vertical-align:-1px}
+:focus-visible{outline:3px solid var(--red);outline-offset:2px}.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,400px),1fr));gap:36px}li{margin-bottom:8px}ul,ol{padding-left:22px;margin:0}
+img{width:100%;height:auto;display:block;border-radius:6px}table{border-collapse:collapse;width:100%}td,th{text-align:left;padding:8px 12px 8px 0;border-top:1px solid var(--line);vertical-align:top}.note{color:var(--mut);font-size:14.5px}
+</style></head><body>
+<header><h1>Fan test stand</h1><p>Holds one 50 mm fan and measures how hard it pushes and how much power it takes. Drag to turn it, scroll or pinch to zoom.</p></header>
+<div id="stage"><canvas id="c" aria-label="3D model of the fan test stand"></canvas><div id="msg">Loading the model…</div></div>
+<section id="ctl"><label><input id="sh" type="checkbox" checked>Clear shield</label><label><input id="bl" type="checkbox" checked>Test blade and rods</label><label><input id="pu" type="checkbox" checked>Calibration pulley</label><span><i class="k" style="background:#d8452f"></i>Moves with the fan, so the scale feels it</span></section>
+<section class="two"><div><h2>What it will tell us</h2><table>
+<tr><th>Question</th><th>The design assumes</th></tr>
+<tr><td>How hard does one fan push?</td><td>625 g</td></tr>
+<tr><td>How much power does that take?</td><td>About 42% of the power ends up in the air stream</td></tr>
+<tr><td>How much push is lost when the jet hits the next blade?</td><td>12%</td></tr>
+<tr><td>Does a widening outlet help?</td><td>Yes, an outlet 20% bigger than the fan opening</td></tr>
+<tr><td>How fast does the push change?</td><td>The autopilot depends on this</td></tr></table></div>
+<div><h2>How it works</h2><ul>
+<li><b>The fan sits on top of a load cell</b>, the metal bar inside a kitchen scale. Pushing the fan forward bends the bar slightly.</li>
+<li><b>The test blade rides with the fan.</b> The jet’s drag on the blade then counts against the thrust, as it would on the wingsuit. It tilts 0–30° and slides up or down. At 52 mm it is a little narrower than the jet from the widening outlet, so it catches about 97% of it.</li>
+<li><b>A stop screw</b> sits 0.6 mm behind the bar, so a knock can’t bend it too far.</li>
+<li><b>The pulley calibrates it.</b> Tie a string to the two clamp screws, run it over the pulley, and hang a known weight.</li>
+<li><b>The clear panels line up with the spinning blades</b>, in case one comes off. The wire guard keeps loose things out of the inlet.</li></ul></div></section>
+<section><h2>The circuit board</h2><div class="two"><img src="board.png" width="1100" height="780" alt="Top of the test stand circuit board, 110 by 78 mm: battery and motor controller plugs on the left, Raspberry Pi Pico on the right, sensor plugs along the bottom">
+<ul><li><b>Raspberry Pi Pico 2</b> runs it over USB and sends the motor signal.</li>
+<li><b>Current and voltage</b> come from an INA228 chip across a 0.5 milliohm resistor. Plan on 40 A at most, and keep full-power runs short.</li>
+<li><b>Thrust</b> is read by an ADS1220, up to 2,000 times a second.</li>
+<li><b>The stop button works without software.</b> It cuts the motor signal through its own switch chip, and so does a broken button wire. The motor controller must be set to stop when its signal disappears.</li>
+<li><b>Extra plugs</b> take a speed sensor, a motor temperature sensor and an air pressure sensor.</li>
+<li>It passes KiCad’s wiring and layout checks. Nobody has built one yet.</li></ul></div></section>
+<section class="two"><div><h2>What to buy</h2><ul><li>One 50 mm 12-blade fan for 6-cell batteries, and a 40–50 A motor controller for 6 cells that supports DShot</li><li>A 6-cell 1800 mAh LiPo battery with an XT60 plug, the same as the aircraft’s packs</li><li>A 2 kg bar load cell, about 80 × 12.7 × 12.7 mm, so a fan stronger than expected cannot overload it</li><li>The board and its parts, plus a normally closed stop button</li><li>3 mm polycarbonate sheet (not acrylic, which shatters)</li><li>Two 5 mm steel rods, a 608 skate bearing, a 340 × 295 mm piece of 18 mm plywood, and M2–M5 screws</li></ul></div>
+<div><h2>Before the first run</h2><ol><li>Measure the real fan and load cell. The model uses shop listings, and load cell holes vary between sellers. Change the numbers at the top of <code>stand.py</code> if they differ.</li><li>Clamp the base to a table with the pulley end over the edge.</li><li>Calibrate, then lift the pulley away.</li><li>Test the stop button at low power, and again by unplugging its wire.</li><li>Wear eye protection and stay out of line with the sides of the fan.</li><li>Run the laptop on its own battery. USB ties its ground to the fan battery’s ground.</li></ol></div></section>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>{
+const $=i=>document.getElementById(i);let st={az:-.75,el:.42,d:760,sh:true,bl:true,pu:true};
+function go(){
+ const cv=$('c'),R=new THREE.WebGLRenderer({canvas:cv,antialias:true,alpha:true});R.setPixelRatio(Math.min(devicePixelRatio,2));R.outputEncoding=THREE.sRGBEncoding;
+ const sc=new THREE.Scene(),cam=new THREE.PerspectiveCamera(34,1,20,5000);cam.up.set(0,0,1);sc.add(new THREE.HemisphereLight(0xffffff,0x8a8480,.85));const L=new THREE.DirectionalLight(0xffffff,.75);L.position.set(300,-500,900);sc.add(L);
+ const C={wood:0xc9a877,cell:0xb9bec4,print:0x4b5058,moving:0xd8452f,moving2:0xe8785f,fan:0x232428,steel:0x9aa0a6,blade:0xc3c9cf,rig:0xc23a26,pulley:0x4b5058,corner:0x4b5058,clear:0x9cc8e0,pcb:0x1f6b45,chip:0x26282c,xt:0xe5b52c,pico:0x2f8f5b},by={};let ask=()=>{};
+ fetch('mesh.json').then(r=>r.json()).then(D=>{for(const k in D){const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(D[k].v,3));g.setIndex(D[k].t);const m=new THREE.Mesh(g,new THREE.MeshStandardMaterial({color:new THREE.Color(C[k]||0x888888).convertSRGBToLinear(),roughness:.6,metalness:.05,flatShading:true,side:THREE.DoubleSide,transparent:k=='clear',opacity:k=='clear'?.22:1,depthWrite:k!='clear'}));by[k]=m;sc.add(m);
+   if(k!='clear'){m.add(new THREE.LineSegments(new THREE.EdgesGeometry(g,40),new THREE.LineBasicMaterial({color:0x111111,transparent:true,opacity:.28})))}else m.add(new THREE.LineSegments(new THREE.EdgesGeometry(g,40),new THREE.LineBasicMaterial({color:0x4d8fb0})))}
+  $('msg').remove();ask()}).catch(()=>{$('msg').textContent='The model file did not load. Reload the page to try again.'});
+ let raf=0;const draw=()=>{raf=0;const w=cv.clientWidth,h=cv.clientHeight;R.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix();const d=st.d*Math.max(1,1.25/cam.aspect),c=Math.cos(st.el);cam.position.set(-10+d*c*Math.cos(st.az),25+d*c*Math.sin(st.az),85+d*Math.sin(st.el));cam.lookAt(-10,25,85);
+  for(const[k,f]of[['clear','sh'],['corner','sh'],['blade','bl'],['rig','bl'],['pulley','pu']])if(by[k])by[k].visible=st[f];R.render(sc,cam)};ask=()=>{raf=raf||requestAnimationFrame(draw)};
+ const pt=new Map();cv.onpointerdown=e=>{pt.set(e.pointerId,[e.clientX,e.clientY]);cv.setPointerCapture(e.pointerId)};cv.onpointerup=cv.onpointercancel=e=>pt.delete(e.pointerId);
+ cv.onpointermove=e=>{const p=pt.get(e.pointerId);if(!p)return;const o=[...pt.values()],gap=()=>Math.hypot(o[0][0]-o[1][0],o[0][1]-o[1][1]);if(pt.size==1){st.az-=(e.clientX-p[0])*.008;st.el=Math.max(-.2,Math.min(1.5,st.el+(e.clientY-p[1])*.006))}const g=pt.size==2?gap():0;p[0]=e.clientX;p[1]=e.clientY;if(g)st.d=Math.max(300,Math.min(1800,st.d*g/Math.max(1,gap())));ask()};
+ cv.addEventListener('wheel',e=>{e.preventDefault();st.d=Math.max(300,Math.min(1800,st.d*Math.exp(e.deltaY*.001)));ask()},{passive:false});for(const k of['sh','bl','pu']){$(k).checked=st[k];$(k).onchange=()=>{st[k]=$(k).checked;ask()}}new ResizeObserver(ask).observe(cv);
+}
+const start=d=>{if(d)Object.assign(st,d);try{go()}catch(e){$('msg').textContent='This browser could not start 3D graphics.'}};
+start();
+}</script></body></html>
